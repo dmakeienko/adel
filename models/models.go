@@ -242,6 +242,10 @@ type SessionInfo struct {
 	// CanSearch reports whether this session may use the search endpoint. It lets the
 	// UI hide search controls; the server-side check remains the enforcement point.
 	CanSearch bool `json:"canSearch"`
+	// CanBrowseDirectory reports whether the UI should offer directory search and the
+	// Groups tab: true for unrestricted search access or group-management rights, false
+	// for users who only hold lead-scoped search. UI visibility only.
+	CanBrowseDirectory bool `json:"canBrowseDirectory"`
 	// CanResetPassword reports whether this session may use the privileged password
 	// reset endpoint. It controls UI visibility only; the endpoint checks again.
 	CanResetPassword bool `json:"canResetPassword"`

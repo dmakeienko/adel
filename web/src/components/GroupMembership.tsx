@@ -6,6 +6,7 @@ import {
   getCoreRowModel,
   flexRender,
   type ColumnDef,
+  type Row,
 } from '@tanstack/react-table';
 import type { User, Group, UserGroupStatus } from '../types';
 import api from '../services/api';
@@ -48,7 +49,7 @@ export function GroupMembership({ user, onUpdate }: GroupMembershipProps) {
   // the Direct only / All switch can render straight away while inherited groups load.
   const [isResolving, setIsResolving] = useState(true);
   const { showNotification } = useNotification();
-  const { canSearch } = useAuth();
+  const { canBrowseDirectory, canManageGroupMembers } = useAuth();
   const searchRef = useRef<HTMLDivElement>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // Mirrors `groups` so the debounced search can read the current rows without
@@ -154,7 +155,7 @@ export function GroupMembership({ user, onUpdate }: GroupMembershipProps) {
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
 
-    if (!canSearch || searchQuery.length < 2) {
+    if (!canBrowseDirectory || searchQuery.length < 2) {
       // Replacing with a fresh [] on every run would re-render, which re-creates the
       // `groups` array this effect depends on, looping forever. Only clear if needed.
       setSearchResults((prev) => (prev.length === 0 ? prev : []));
@@ -183,7 +184,7 @@ export function GroupMembership({ user, onUpdate }: GroupMembershipProps) {
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
-  }, [searchQuery, canSearch]);
+  }, [searchQuery, canBrowseDirectory]);
 
   // sAMAccountName is unique in the domain, whereas a CN can repeat across OUs and would
   // let the server pick the wrong group.
@@ -232,7 +233,7 @@ export function GroupMembership({ user, onUpdate }: GroupMembershipProps) {
       cell: ({ row }) => {
         // The group page reads the same gated endpoints as search, so users without
         // that permission get plain text rather than a link into a 403.
-        if (!canSearch) {
+        if (!canBrowseDirectory) {
           return <span className="font-medium text-foreground">{row.original.group.cn}</span>;
         }
         return (
@@ -277,10 +278,10 @@ export function GroupMembership({ user, onUpdate }: GroupMembershipProps) {
         </div>
       ),
     },
-    {
+    ...(canManageGroupMembers ? [{
       id: 'actions',
       header: () => <div className="text-right">Actions</div>,
-      cell: ({ row }) => {
+      cell: ({ row }: { row: Row<UserGroupStatus> }) => {
         const { group, membershipType } = row.original;
 
         // Inherited membership lives on the parent group, not the user, so it cannot
@@ -337,8 +338,8 @@ export function GroupMembership({ user, onUpdate }: GroupMembershipProps) {
           </div>
         );
       },
-    },
-  ], [canSearch, confirmRemove, busy, removeGroup]);
+    }] : []),
+  ], [canBrowseDirectory, canManageGroupMembers, confirmRemove, busy, removeGroup]);
 
   // groups always holds both kinds; the toggle only narrows what is rendered, so
   // flipping it is instant and the search dedupe below still sees nested memberships.
@@ -399,7 +400,7 @@ export function GroupMembership({ user, onUpdate }: GroupMembershipProps) {
       </CardHeader>
       <CardContent className="space-y-4">
         {/* Group search — hidden for users without search permission */}
-        {canSearch && (
+        {canManageGroupMembers && canBrowseDirectory && (
           <div className="relative" ref={searchRef}>
             <div className="relative flex items-center">
               <Search className="absolute left-3 w-4 h-4 text-muted-foreground pointer-events-none" />

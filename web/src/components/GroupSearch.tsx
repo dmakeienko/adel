@@ -7,7 +7,7 @@ import type { Group } from '../types';
 import { Input } from '@/components/ui/input';
 
 export function GroupSearch() {
-  const { canSearch } = useAuth();
+  const { canBrowseDirectory } = useAuth();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Group[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -30,7 +30,7 @@ export function GroupSearch() {
     if (debounceRef.current) clearTimeout(debounceRef.current);
 
     // Two characters matches the server's minimum; shorter queries are refused there.
-    if (!canSearch || query.length < 2) {
+    if (!canBrowseDirectory || query.length < 2) {
       setResults([]);
       return;
     }
@@ -53,7 +53,7 @@ export function GroupSearch() {
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
-  }, [query, canSearch]);
+  }, [query, canBrowseDirectory]);
 
   const handleSelect = (group: Group) => {
     navigate(`/group/${encodeURIComponent(group.cn)}`);
@@ -62,7 +62,7 @@ export function GroupSearch() {
     setResults([]);
   };
 
-  if (!canSearch) {
+  if (!canBrowseDirectory) {
     return null;
   }
 

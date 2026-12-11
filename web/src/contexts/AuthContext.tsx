@@ -20,6 +20,8 @@ interface AuthContextType {
    * not permitted to use them. The server-side check is the real enforcement.
    */
   canSearch: boolean;
+  /** Whether to show search fields and the Groups tab (unrestricted search or group management). */
+  canBrowseDirectory: boolean;
   /** Whether the current session may reset passwords for directory users. */
   canResetPassword: boolean;
   /**
@@ -49,6 +51,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [canSearch, setCanSearch] = useState(false);
+  const [canBrowseDirectory, setCanBrowseDirectory] = useState(false);
   const [canResetPassword, setCanResetPassword] = useState(false);
   const [canManageGroupMembers, setCanManageGroupMembers] = useState(false);
   const [leadGroups, setLeadGroups] = useState<string[]>([]);
@@ -57,11 +60,13 @@ export function AuthProvider({ children }: AuthProviderProps) {
     try {
       const info = await api.getSessionInfo();
       setCanSearch(info?.canSearch ?? false);
+      setCanBrowseDirectory(info?.canBrowseDirectory ?? false);
       setCanResetPassword(info?.canResetPassword ?? false);
       setCanManageGroupMembers(info?.canManageGroupMembers ?? false);
       setLeadGroups(info?.lead_group_membership ?? []);
     } catch {
       setCanSearch(false);
+      setCanBrowseDirectory(false);
       setCanResetPassword(false);
       setCanManageGroupMembers(false);
       setLeadGroups([]);
@@ -72,6 +77,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     if (!api.getSessionId()) {
       setUser(null);
       setCanSearch(false);
+      setCanBrowseDirectory(false);
       setCanResetPassword(false);
       setCanManageGroupMembers(false);
       setLeadGroups([]);
@@ -89,6 +95,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         setUser(null);
         setIsAuthenticated(false);
         setCanSearch(false);
+        setCanBrowseDirectory(false);
         setCanResetPassword(false);
         setCanManageGroupMembers(false);
         setLeadGroups([]);
@@ -98,6 +105,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setUser(null);
       setIsAuthenticated(false);
       setCanSearch(false);
+      setCanBrowseDirectory(false);
       setCanResetPassword(false);
       setCanManageGroupMembers(false);
       setLeadGroups([]);
@@ -138,6 +146,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       setUser(null);
       setIsAuthenticated(false);
       setCanSearch(false);
+      setCanBrowseDirectory(false);
       setCanResetPassword(false);
       setCanManageGroupMembers(false);
       setLeadGroups([]);
@@ -152,6 +161,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         isAuthenticated,
         isLoading,
         canSearch,
+        canBrowseDirectory,
         canResetPassword,
         canManageGroupMembers,
         leadGroups,

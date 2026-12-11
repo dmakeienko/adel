@@ -29,6 +29,7 @@ let auth = {
   isAuthenticated: true,
   isLoading: false,
   canSearch: true,
+  canBrowseDirectory: true,
   canManageGroupMembers: true,
 };
 vi.mock('../contexts/AuthContext', () => ({
@@ -72,7 +73,7 @@ function renderPage() {
 describe('GroupPage member management', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    auth = { ...auth, canSearch: true, canManageGroupMembers: true };
+    auth = { ...auth, canSearch: true, canBrowseDirectory: true, canManageGroupMembers: true };
     vi.mocked(api.getGroup).mockResolvedValue(groupResponse);
   });
 

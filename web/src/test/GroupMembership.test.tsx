@@ -35,7 +35,7 @@ vi.mock('../contexts/NotificationContext', () => ({
 let canSearch = true;
 
 vi.mock('../contexts/AuthContext', () => ({
-  useAuth: () => ({ canSearch }),
+  useAuth: () => ({ canBrowseDirectory: canSearch, canManageGroupMembers: true }),
 }));
 
 const DIRECT_DN = 'CN=Engineering,OU=Groups,DC=example,DC=com';

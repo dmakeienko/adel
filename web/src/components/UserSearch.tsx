@@ -7,7 +7,7 @@ import type { SearchEntry } from '../types';
 import { Input } from '@/components/ui/input';
 
 export function UserSearch() {
-  const { canSearch } = useAuth();
+  const { canBrowseDirectory } = useAuth();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchEntry[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -29,7 +29,7 @@ export function UserSearch() {
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
 
-    if (!canSearch || query.length < 2) {
+    if (!canBrowseDirectory || query.length < 2) {
       setResults([]);
       return;
     }
@@ -52,7 +52,7 @@ export function UserSearch() {
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
-  }, [query, canSearch]);
+  }, [query, canBrowseDirectory]);
 
   const handleSelect = (entry: SearchEntry) => {
     const username =
@@ -65,7 +65,7 @@ export function UserSearch() {
     setResults([]);
   };
 
-  if (!canSearch) {
+  if (!canBrowseDirectory) {
     return null;
   }
 

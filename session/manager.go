@@ -226,6 +226,7 @@ func (m *Manager) GetSessionInfo(sessionID string) (*models.SessionInfo, error) 
 		CreatedAt:             session.CreatedAt,
 		ExpiresAt:             session.ExpiresAt,
 		CanSearch:             m.cfg.AD.IsSearchAllowedFor(session.MemberOf),
+		CanBrowseDirectory:    m.cfg.AD.CanBrowseDirectoryFor(session.MemberOf),
 		CanResetPassword:      m.cfg.AD.CanResetPasswordFor(session.MemberOf),
 		CanManageGroupMembers: m.cfg.AD.CanManageGroupMembersFor(session.MemberOf),
 		LeadGroupMembership:   m.cfg.AD.LeadGroupsFor(session.MemberOf),

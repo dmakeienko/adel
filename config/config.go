@@ -261,6 +261,13 @@ func (c *ADConfig) IsSearchAllowedFor(memberOf []string) bool {
 	return c.AccessFor(memberOf) != SearchDenied
 }
 
+// CanBrowseDirectoryFor reports whether the UI should show search fields and the Groups
+// tab: the user has unrestricted search access or may manage group members. Leads who
+// only have search scoped to their teams are excluded; they use the Team tab.
+func (c *ADConfig) CanBrowseDirectoryFor(memberOf []string) bool {
+	return c.AccessFor(memberOf) == SearchUnrestricted || c.CanManageGroupMembersFor(memberOf)
+}
+
 // isAllowListed reports whether any of the user's groups appears in SearchAllowedGroups,
 // matched either as a full DN or as a bare CN.
 func (c *ADConfig) isAllowListed(memberOf []string) bool {
