@@ -29,7 +29,7 @@ import {
 
 export function GroupPage() {
   const { groupName } = useParams<{ groupName: string }>();
-  const { isAuthenticated, isLoading, canSearch, canManageGroupMembers } = useAuth();
+  const { isAuthenticated, isLoading, canBrowseDirectory, canManageGroupMembers } = useAuth();
   const { showNotification } = useNotification();
   const [group, setGroup] = useState<Group | null>(null);
   const [members, setMembers] = useState<GroupMember[]>([]);
@@ -275,11 +275,11 @@ export function GroupPage() {
         <header className="flex items-center justify-between px-8 py-5 bg-card border-b border-border shrink-0">
           <div className="flex items-center gap-8 flex-1">
             <h2 className="text-xl font-semibold text-foreground whitespace-nowrap">Groups</h2>
-            <GroupSearch />
+            {canBrowseDirectory && <GroupSearch />}
           </div>
         </header>
 
-        {!canSearch ? (
+        {!canBrowseDirectory ? (
           <div className="flex-1 flex flex-col items-center justify-center text-center p-8">
             <h3 className="text-xl font-semibold text-foreground mb-2">Not available</h3>
             <p className="text-sm text-muted-foreground">

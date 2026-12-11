@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button';
 
 export function UserPage() {
   const { username } = useParams<{ username: string }>();
-  const { user: currentUser, isAuthenticated, isLoading, canResetPassword } = useAuth();
+  const { user: currentUser, isAuthenticated, isLoading, canResetPassword, canBrowseDirectory } = useAuth();
   const { showNotification } = useNotification();
   const [user, setUser] = useState<User | null>(null);
   const [isLoadingUser, setIsLoadingUser] = useState(true);
@@ -96,7 +96,7 @@ export function UserPage() {
         <header className="flex items-center justify-between px-8 py-5 bg-card border-b border-border shrink-0">
           <div className="flex items-center gap-8 flex-1">
             <h2 className="text-xl font-semibold text-foreground whitespace-nowrap">User</h2>
-            <UserSearch />
+            {canBrowseDirectory && <UserSearch />}
           </div>
         </header>
 

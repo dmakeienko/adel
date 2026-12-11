@@ -126,6 +126,7 @@ export interface SessionInfo {
   createdAt: string;
   expiresAt: string;
   canSearch: boolean;
+  canBrowseDirectory: boolean;
   canResetPassword: boolean;
   canManageGroupMembers: boolean;
   /**

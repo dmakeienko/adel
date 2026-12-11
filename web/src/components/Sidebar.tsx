@@ -8,7 +8,7 @@ import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 
 export function Sidebar() {
-  const { user, logout, isAuthenticated, canSearch, isLead } = useAuth();
+  const { user, logout, isAuthenticated, canBrowseDirectory, isLead } = useAuth();
   const { showNotification } = useNotification();
   const navigate = useNavigate();
   const [version, setVersion] = useState<string | null>(null);
@@ -83,7 +83,7 @@ export function Sidebar() {
 
         {/* Group browsing hits the same gated endpoints as search, so users without
             that permission are not offered a tab that can only fail. */}
-        {canSearch && (
+        {canBrowseDirectory && (
           <NavLink
             to="/groups"
             className={({ isActive }) =>
