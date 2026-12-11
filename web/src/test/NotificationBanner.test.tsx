@@ -5,15 +5,13 @@ import userEvent from '@testing-library/user-event';
 import { NotificationBanner } from '../components/NotificationBanner';
 import { NotificationProvider, useNotification } from '../contexts/NotificationContext';
 
-function Trigger({
-  message,
-  type,
-  duration,
-}: {
-  message: string;
-  type?: 'success' | 'error' | 'info' | 'warning';
-  duration?: number;
-}) {
+interface TriggerProps {
+  readonly message: string;
+  readonly type?: 'success' | 'error' | 'info' | 'warning';
+  readonly duration?: number;
+}
+
+function Trigger({ message, type, duration }: Readonly<TriggerProps>) {
   const { showNotification } = useNotification();
   return <button onClick={() => showNotification(message, type, duration)}>show</button>;
 }
