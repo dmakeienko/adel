@@ -275,7 +275,7 @@ export function GroupPage() {
         <header className="flex items-center justify-between px-8 py-5 bg-card border-b border-border shrink-0">
           <div className="flex items-center gap-8 flex-1">
             <h2 className="text-xl font-semibold text-foreground whitespace-nowrap">Groups</h2>
-            <GroupSearch />
+            {canBrowseDirectory && <GroupSearch />}
           </div>
         </header>
 
