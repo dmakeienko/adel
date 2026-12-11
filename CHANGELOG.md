@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.10.0](https://github.com/dmakeienko/adel/compare/v1.9.2...v1.10.0) (2026-12-11)
+
+
+### Features
+
+* make directory browsing opt-in (empty search allow-list no longer allows everyone) ([#113](https://github.com/dmakeienko/adel/issues/113)) ([d80f362](https://github.com/dmakeienko/adel/commit/d80f3620eb500d6aa2ead640d294bcf2bb485e54))
+* **web:** add changelog link under version in sidebar ([#114](https://github.com/dmakeienko/adel/issues/114)) ([268e74f](https://github.com/dmakeienko/adel/commit/268e74f3b72788d03ebcaf79fbc45225b3848fcc))
+
+
+### Bug Fixes
+
+* hide Groups tab, search and remove controls from users without permission ([#109](https://github.com/dmakeienko/adel/issues/109)) ([91468f2](https://github.com/dmakeienko/adel/commit/91468f2ec6194f56ee6d71381a67d8524fcc5142))
+
+
+### Dependencies
+
+* bump go to 1.27.5 ([#111](https://github.com/dmakeienko/adel/issues/111)) ([e273315](https://github.com/dmakeienko/adel/commit/e27331568185cb1a430dafc7bf81dc35c4812fe5))
+* **deps-dev:** bump cross-spawn from 7.0.6 to 7.1.2 in /web ([#110](https://github.com/dmakeienko/adel/issues/110)) ([7e02139](https://github.com/dmakeienko/adel/commit/7e0213984718f41727793cc8a53ef7094510d86e))
+* **deps-dev:** bump globals from 16.5.0 to 17.15.0 in /web ([#95](https://github.com/dmakeienko/adel/issues/95)) ([d12d0c3](https://github.com/dmakeienko/adel/commit/d12d0c37eab5cdbc6abc5db7f419654c31b700da))
+* **deps-dev:** bump jsdom from 28.1.0 to 31.0.1 in /web ([#92](https://github.com/dmakeienko/adel/issues/92)) ([b9f891b](https://github.com/dmakeienko/adel/commit/b9f891b3de621972574fed78516386d769c37a30))
+* **deps:** bump the github-actions group across 1 directory with 4 updates ([#107](https://github.com/dmakeienko/adel/issues/107)) ([beab9b2](https://github.com/dmakeienko/adel/commit/beab9b224f74d2589ff030e0578e6cb3e5c4094c))
+* **deps:** bump the web-dependencies group across 1 directory with 14 updates ([#108](https://github.com/dmakeienko/adel/issues/108)) ([22b2da7](https://github.com/dmakeienko/adel/commit/22b2da71036ae29c3e67ab1316f2fad0c2e47ea2))
+
 ## [1.9.2](https://github.com/dmakeienko/adel/compare/v1.9.1...v1.9.2) (2026-11-26)
 
 
