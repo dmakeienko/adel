@@ -192,6 +192,17 @@ func (h *Handler) GetUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Reading another user's profile exposes directory contents, so it needs browse
+	// access; your own profile is always readable.
+	if !strings.EqualFold(username, sess.Username) &&
+		h.config.AD.AccessFor(sess.MemberOf) == config.SearchDenied {
+		writeJSON(w, http.StatusForbidden, models.UserResponse{
+			Success: false,
+			Error:   errMsgSearchNotPermitted,
+		})
+		return
+	}
+
 	// Search for the user
 	user, err := h.findUser(sess.Conn, username)
 	if err != nil {

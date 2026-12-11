@@ -106,7 +106,7 @@ config:
     excludedGroups: ""
     # Maximum entries any single LDAP search may return (applied as the LDAP size limit).
     maxSearchResults: "200"
-    # Semicolon-separated group CNs or DNs. Empty allows every authenticated user to search.
+    # Semicolon-separated group CNs or DNs. Empty means nobody is unrestricted; leads stay scoped.
     searchAllowedGroups: ""
     # Semicolon-separated group CNs or DNs whose members may reset user passwords.
     # Empty disables password reset for every user.
@@ -118,8 +118,8 @@ config:
     # e.g. "-lead,-pm". Empty (the default) disables lead detection entirely.
     #
     # Restricting leads to their own teams needs BOTH this and searchAllowedGroups set:
-    # with searchAllowedGroups empty every authenticated user stays unrestricted, so
-    # suffixes alone derive roles (session, Team tab) without limiting what anyone sees.
+    # with searchAllowedGroups empty nobody is unrestricted, so only leads can browse,
+    # limited to their own teams.
     leadGroupSuffixes: ""
     # Replaces the matched suffix in the derived identifier: "engineering-lead" becomes
     # "engineering-*". Only consulted when leadGroupSuffixes is set.

@@ -420,8 +420,8 @@ func TestIsSearchAllowedFor(t *testing.T) {
 		want          bool
 	}{
 		{
-			name: "empty allow-list permits authenticated users",
-			want: true,
+			name: "empty allow-list denies authenticated users",
+			want: false,
 		},
 		{
 			name:          "matches group CN case-insensitively",
@@ -670,10 +670,10 @@ func TestAccessFor(t *testing.T) {
 		want     SearchAccess
 	}{
 		{
-			name:     "empty allow-list leaves everyone unrestricted",
+			name:     "empty allow-list grants no unrestricted access",
 			cfg:      enabledLeadConfig(),
 			memberOf: []string{dnEmployees},
-			want:     SearchUnrestricted,
+			want:     SearchDenied,
 		},
 		{
 			name:     "allow-listed user is unrestricted",
@@ -697,6 +697,16 @@ func TestAccessFor(t *testing.T) {
 			name:     "allow-list wins over lead role",
 			cfg:      withAllowList,
 			memberOf: []string{dnEngineeringLead, dnHelpdesk},
+			want:     SearchUnrestricted,
+		},
+		{
+			name: "group manager is unrestricted",
+			cfg: func() *ADConfig {
+				c := enabledLeadConfig()
+				c.GroupManagementAllowedGroups = []string{"Helpdesk"}
+				return c
+			}(),
+			memberOf: []string{dnHelpdesk},
 			want:     SearchUnrestricted,
 		},
 		{

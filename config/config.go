@@ -236,14 +236,11 @@ const (
 // also happens to lead a team is not accidentally narrowed to it. Otherwise a lead or
 // PM gets access scoped to the groups they lead, and everyone else is denied.
 //
-// An empty allow-list preserves the historical default of unrestricted access for every
-// authenticated user, so enabling lead scoping requires setting AD_SEARCH_ALLOWED_GROUPS.
+// An empty allow-list grants nobody unrestricted access: browsing is opt-in, so leads
+// get scoped access and everyone else is limited to their own account.
 func (c *ADConfig) AccessFor(memberOf []string) SearchAccess {
-	if len(c.SearchAllowedGroups) == 0 {
-		return SearchUnrestricted
-	}
-
-	if c.isAllowListed(memberOf) {
+	// Managing group members means browsing groups and users, so it implies access.
+	if c.isAllowListed(memberOf) || c.CanManageGroupMembersFor(memberOf) {
 		return SearchUnrestricted
 	}
 
@@ -265,7 +262,7 @@ func (c *ADConfig) IsSearchAllowedFor(memberOf []string) bool {
 // tab: the user has unrestricted search access or may manage group members. Leads who
 // only have search scoped to their teams are excluded; they use the Team tab.
 func (c *ADConfig) CanBrowseDirectoryFor(memberOf []string) bool {
-	return c.AccessFor(memberOf) == SearchUnrestricted || c.CanManageGroupMembersFor(memberOf)
+	return c.AccessFor(memberOf) == SearchUnrestricted
 }
 
 // isAllowListed reports whether any of the user's groups appears in SearchAllowedGroups,

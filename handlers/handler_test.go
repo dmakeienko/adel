@@ -751,15 +751,16 @@ func TestGroupMemberManagementIsGated(t *testing.T) {
 			want:     http.StatusForbidden,
 		},
 		{
-			// Management does not widen browsing: someone who may not see groups cannot
-			// change them either, even when listed.
-			name: "allow-listed caller who may not browse groups is denied",
+			// Management implies browse access, so a listed caller passes the gate even
+			// when the search allow-list names someone else; the request then fails later
+			// (404) for lack of a target rather than 403 at the gate.
+			name: "management caller outside the search allow-list is not denied",
 			ad: config.ADConfig{
 				GroupManagementAllowedGroups: []string{"Employees"},
 				SearchAllowedGroups:          []string{"Directory Admins"},
 			},
 			memberOf: []string{testEmployeesDN},
-			want:     http.StatusForbidden,
+			want:     http.StatusNotFound,
 		},
 	}
 
@@ -988,7 +989,7 @@ func TestGetAllGroupsForbiddenOutsideAllowedGroups(t *testing.T) {
 func TestGetAllGroupsRejectsUnboundedListing(t *testing.T) {
 	// An allowed user must still not be able to list the whole directory: the query
 	// requirement is a cost control, independent of the search allow-list.
-	cfg := &config.Config{AD: config.ADConfig{GroupFilter: "(objectClass=group)"}} //nolint:goconst // lDAP field
+	cfg := &config.Config{AD: config.ADConfig{GroupFilter: "(objectClass=group)", SearchAllowedGroups: []string{"Employees"}}} //nolint:goconst // lDAP field
 	h := NewHandler(cfg, nil)
 
 	tests := []struct {
@@ -1004,7 +1005,7 @@ func TestGetAllGroupsRejectsUnboundedListing(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			req := httptest.NewRequest(http.MethodGet, tt.url, nil)
-			sess := &session.Session{Username: testUsername}
+			sess := &session.Session{Username: testUsername, MemberOf: []string{testEmployeesDN}}
 			ctx := context.WithValue(req.Context(), middleware.SessionContextKey, sess)
 			rr := httptest.NewRecorder()
 
@@ -1221,11 +1222,11 @@ func TestGetGroupRequiresSession(t *testing.T) {
 
 // A blank name must be rejected before any LDAP work, so a nil connection cannot panic.
 func TestGetGroupRejectsEmptyName(t *testing.T) {
-	h := NewHandler(&config.Config{}, nil)
+	h := NewHandler(&config.Config{AD: config.ADConfig{SearchAllowedGroups: []string{"Employees"}}}, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/groups/%20", nil)
 	req = mux.SetURLVars(req, map[string]string{varKeyGroupName: testBlank})
-	sess := &session.Session{Username: testUsername}
+	sess := &session.Session{Username: testUsername, MemberOf: []string{testEmployeesDN}}
 	ctx := context.WithValue(req.Context(), middleware.SessionContextKey, sess)
 	rr := httptest.NewRecorder()
 
@@ -1413,5 +1414,22 @@ func TestGetCurrentUserConnectionLostReturns401(t *testing.T) {
 
 	if rr.Code != http.StatusUnauthorized {
 		t.Errorf("status = %d, want %d", rr.Code, http.StatusUnauthorized)
+	}
+}
+
+// With no search allow-list nobody browses, so reading another user's profile by URL is
+// refused before any directory access (the nil connection would otherwise panic).
+func TestGetUserOtherProfileDeniedWithoutBrowseAccess(t *testing.T) {
+	h := NewHandler(&config.Config{}, nil)
+	req := httptest.NewRequest(http.MethodGet, "/api/v1/users/other", nil)
+	req = mux.SetURLVars(req, map[string]string{"username": "other"})
+	sess := &session.Session{Username: testUsername, MemberOf: []string{testEmployeesDN}}
+	ctx := context.WithValue(req.Context(), middleware.SessionContextKey, sess)
+	rr := httptest.NewRecorder()
+
+	h.GetUser(rr, req.WithContext(ctx))
+
+	if rr.Code != http.StatusForbidden {
+		t.Errorf("status = %d, want %d", rr.Code, http.StatusForbidden)
 	}
 }
