@@ -319,7 +319,9 @@ also appear on `/api/v1/session` as `lead_group_membership` so the UI can label 
 **Lead detection is off unless you opt in.** `AD_LEAD_GROUP_SUFFIXES` is unset by
 default, so no group confers a role and nothing in this section applies — a directory
 that already uses `-lead` naming does not silently acquire leads on upgrade. Two
-variables must both be set for scoping to take effect:
+variables must both be set for scoping to take effect (an empty
+`AD_SEARCH_ALLOWED_GROUPS` grants nobody unrestricted access, so leads would be the only ones
+who can browse):
 
 ```bash
 AD_LEAD_GROUP_SUFFIXES=-lead,-pm                      # enables lead detection
@@ -327,15 +329,16 @@ AD_SEARCH_ALLOWED_GROUPS=Helpdesk                     # enables access restricti
 ```
 
 `AD_LEAD_GROUP_SUFFIXES` alone derives roles (reported on `/api/v1/session` and
-`/api/v1/groups/membership`, and used by the Team tab) but restricts nothing, because an
-empty `AD_SEARCH_ALLOWED_GROUPS` still leaves every authenticated user unrestricted. With
-both set, every authenticated user falls into one of three levels:
+`/api/v1/groups/membership`, and used by the Team tab). Browsing is opt-in: with an empty
+`AD_SEARCH_ALLOWED_GROUPS` nobody is unrestricted, and users who are neither leads nor
+group managers can only see their own account. Every authenticated user falls into one of
+three levels:
 
 | Level | Who | Sees |
 | --- | --- | --- |
-| Unrestricted | Members of `AD_SEARCH_ALLOWED_GROUPS` | The whole configured base DN |
+| Unrestricted | Members of `AD_SEARCH_ALLOWED_GROUPS` or `AD_GROUP_MANAGEMENT_ALLOWED_GROUPS` | The whole configured base DN |
 | Scoped | Leads and PMs (by CN suffix) | Only the groups they lead and those groups' members |
-| Denied | Everyone else | Nothing; browsing endpoints return 403 |
+| Denied | Everyone else | Their own account only; browsing endpoints and other users' profiles return 403 |
 
 The allow-list takes precedence, so an admin who also leads a team keeps unrestricted
 access rather than being narrowed to it. With lead detection off, a member of a `-lead`
@@ -577,7 +580,7 @@ Response:
 | AD_MAX_SEARCH_RESULTS | Maximum entries returned by any single LDAP search (LDAP size limit) | 200 |
 | AD_EXCLUDED_OBJECTS | Semicolon-separated list of DN path fragments (OUs, CN containers) to exclude from results | |
 | AD_EXCLUDED_GROUPS | Semicolon-separated list of group CNs or DNs to exclude from results | |
-| AD_SEARCH_ALLOWED_GROUPS | Semicolon-separated group CNs or DNs allowed to use `/api/v1/search`; empty allows all authenticated users | |
+| AD_SEARCH_ALLOWED_GROUPS | Semicolon-separated group CNs or DNs allowed to use `/api/v1/search` and browse users and groups; empty means nobody is unrestricted (leads stay scoped) | |
 | AD_PASSWORD_RESET_ALLOWED_GROUPS | Semicolon-separated group CNs or DNs allowed to reset user passwords; empty disables the feature | |
 | AD_GROUP_MANAGEMENT_ALLOWED_GROUPS | Semicolon-separated group CNs or DNs allowed to add and remove group members from the Groups tab; empty disables the feature | |
 | AD_LEAD_GROUP_SUFFIXES | Comma-separated CN suffixes marking a lead/PM group (e.g. `-lead,-pm`); members get search scoped to those groups. **Empty disables lead detection entirely** | |
@@ -649,7 +652,7 @@ AD_PASSWORD_RESET_ALLOWED_GROUPS=Helpdesk;CN=Directory Admins,OU=Groups,DC=examp
 ```
 
 The group matching and nested-membership behavior is the same as for
-`AD_SEARCH_ALLOWED_GROUPS`, but an empty password-reset allow-list denies everyone. An
+`AD_SEARCH_ALLOWED_GROUPS`, and an empty password-reset allow-list also denies everyone. An
 allowed caller sees **Reset password** below the password dates on user profiles. The
 modal validates the same password-complexity rules as self-service password changes,
 then calls `POST /api/v1/users/{username}/reset-password`.
@@ -679,9 +682,9 @@ capability is reported as `canManageGroupMembers` in `GET /api/v1/session`.
 
 Only membership of the allow-list grants this. Lead and PM roles never do: a [lead](#lead-scoping)
 keeps view-only access to their groups and cannot add or remove members unless they are
-also in `AD_GROUP_MANAGEMENT_ALLOWED_GROUPS`. The caller must also be allowed to browse
-groups, so a caller whom `AD_SEARCH_ALLOWED_GROUPS` would deny gets `403`. Every change is
-logged with the acting user.
+also in `AD_GROUP_MANAGEMENT_ALLOWED_GROUPS`. Membership of the allow-list also grants
+browse access to users and groups, which management needs. Every change is logged with the
+acting user.
 
 As with password reset, this check does not grant AD rights. The changes are made over
 the caller's own directory connection, so the caller also needs write access to the
@@ -822,7 +825,7 @@ Key values (see [`charts/adel/values.yaml`](charts/adel/values.yaml) for the ful
 | `tls.enabled` / `tls.secretName` | Terminate TLS in the Go server using a `kubernetes.io/tls` Secret | `false` |
 | `config.ad.caCertSecretName` | Secret containing a CA cert for LDAPS, mounted at `/certs/ca` | `""` |
 | `config.ad.maxSearchResults` | Cap on entries returned by any single LDAP search | `"200"` |
-| `config.ad.searchAllowedGroups` | Groups allowed to browse the directory; empty allows everyone | `""` |
+| `config.ad.searchAllowedGroups` | Groups allowed to browse the directory; empty means nobody is unrestricted | `""` |
 | `config.ad.passwordResetAllowedGroups` | Groups allowed to reset user passwords; empty disables the feature | `""` |
 | `config.ad.leadGroupSuffixes` | CN suffixes enabling [lead scoping](#lead-scoping); empty disables it | `""` |
 | `config.ad.leadGroupWildcard` | Replaces the matched suffix in the derived identifier | `"-*"` |
