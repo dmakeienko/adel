@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.10.1](https://github.com/dmakeienko/adel/compare/v1.10.0...v1.10.1) (2026-12-30)
+
+
+### Dependencies
+
+* **deps-dev:** bump eslint from 9.39.3 to 10.17.0 in /web ([#117](https://github.com/dmakeienko/adel/issues/117)) ([09bc130](https://github.com/dmakeienko/adel/commit/09bc1300dc4404792ce5e7aba28d88ce9c0d0476))
+* **deps:** bump the github-actions group across 1 directory with 6 updates ([#120](https://github.com/dmakeienko/adel/issues/120)) ([3deff37](https://github.com/dmakeienko/adel/commit/3deff371bee2fbe14c9b7f056ded71c2e3085c52))
+* **deps:** bump the web-dependencies group across 1 directory with 14 updates ([#121](https://github.com/dmakeienko/adel/issues/121)) ([cd5d2a2](https://github.com/dmakeienko/adel/commit/cd5d2a244b63d1a4485bab09f8d5c752559f08cc))
+
 ## [1.10.0](https://github.com/dmakeienko/adel/compare/v1.9.2...v1.10.0) (2026-12-11)
 
 
